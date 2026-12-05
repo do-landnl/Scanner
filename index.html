@@ -7,9 +7,11 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/iife/pure.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/barcode-detector.js"></script>
+<script>/* barcode reader engine is hosted here too, not on an outside server */
+  try { BarcodeDetectionAPI.setZXingModuleOverrides({ locateFile: (p, pre) => p.endsWith('.wasm') ? new URL('lib/' + p, location.href).href : pre + p }); } catch (e) {}</script>
+<script src="lib/qrcode.js"></script>
 <style>
   /* Layout: sticky scan console on top (the only thing the packer looks at), order lines below as a pick list. */
   :root{
@@ -765,7 +767,7 @@
 
   // ---------- Amazon FBA shipment sheets ----------
   // Each product is one cell copied from Seller Central, e.g.
-  //   "Title\nSKU: 9Z-15CW-6AIH\nASIN: B0F45KK552\nFNSKU: X002NSQV9T\n…\nEAN: 4027600447512"  (or "ASIN\nB0…" on two lines)
+  //   "Title\nSKU: AB-12CD-34EF\nASIN: B0XXXXXXXX\nFNSKU: X00XXXXXXX\n…\nEAN: 0000000000000"  (or "ASIN\nB0…" on two lines)
   // next to a "total labeled" column and box1, box2… columns. Returns a clean table, or null if the sheet is not like that.
   const PKEYS = ['SKU', 'ASIN', 'FNSKU', 'EAN', 'UPC', 'Status', 'Condition'];
   const isKeyLine = ln => /^(SKU|ASIN|FNSKU|EAN|UPC|Status|Condition)\b\s*:?/i.test(ln);
