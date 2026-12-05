@@ -224,6 +224,12 @@
   #qtyask{border-color:var(--bx,var(--accent));background:color-mix(in srgb,var(--bx,var(--accent)) 12%,var(--card))}
   #qtybox{color:var(--bx,var(--accent))}
   #boxqty{border-color:var(--bx,var(--accent))}
+  /* quantity boxes: bold, yellow, thick border so they stand out */
+  #boxqty,.bvqty,#addqty{font-family:var(--mono);font-weight:800;text-align:center;background:var(--qty);color:var(--qty-ink);border:4px solid var(--bx,var(--fg));border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  #boxqty{font-size:34px;width:4.5em;padding:6px 10px}
+  .bvqty{font-size:24px;width:3.4em;padding:4px 6px}
+  #addqty{font-size:22px;width:4.5em;padding:4px 8px}
+  #boxqty:focus,.bvqty:focus,#addqty:focus{outline:4px solid color-mix(in srgb,var(--bx,var(--accent)) 45%,transparent);outline-offset:2px;border-color:var(--bx,var(--fg))}
   /* plan lines: coloured stripe on the left = status, box badges in the box colour */
   table.amz tbody td:first-child,table:not(.bvt) tbody td:first-child{border-left:6px solid var(--line)}
   tr.part td:first-child{border-left-color:var(--part-ink)!important}
