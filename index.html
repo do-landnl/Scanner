@@ -56,6 +56,9 @@
   .tools{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
   button,label.btn{font:500 14px var(--sans);padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;cursor:pointer;touch-action:manipulation}
   button:hover,label.btn:hover{border-color:var(--accent)}
+  /* the first thing to press: big, bold and coloured */
+  #loadq{background:#2563eb;border:2px solid #1d4ed8;color:#fff;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(37,99,235,.35)}
+  #loadq:hover{background:#1d4ed8;border-color:#1e40af}
   button:focus-visible,label.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
   button.on{background:var(--accent-soft);border-color:var(--accent)}
   .scanrow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
@@ -311,7 +314,7 @@
   <div class="top">
     <h1>Qogita Orders Fulfilment Scanner<small id="fname"></small></h1>
     <div class="tools">
-      <label class="btn">Load Qogita order file<input id="file" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+      <label class="btn" id="loadq">📂 Load Qogita order file<input id="file" type="file" accept=".xlsx,.xls,.csv" hidden></label>
       <button id="undo" title="Undo last scan (F2)">Undo last</button>
       <button id="photoBtn" title="Take a photo of the barcode — works on every phone">Photo</button>
       <input id="photo" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;left:-9999px" tabindex="-1" aria-hidden="true">
