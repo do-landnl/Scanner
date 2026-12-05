@@ -67,6 +67,11 @@
   #ready{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:0 12px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}
   #ready .dot{width:12px;height:12px;border-radius:50%;background:var(--bad-ink)}
   #ready.live{color:var(--ok-ink)} #ready.live .dot{background:var(--ok-ink);box-shadow:0 0 0 4px var(--ok)}
+  /* cursor lock switch: locked = normal, unlocked = solid red so it is never forgotten */
+  #lockBtn{font-weight:700;white-space:nowrap;border:2px solid var(--bad-ink);color:var(--bad-ink);background:var(--card)}
+  #lockBtn.off{background:var(--bad-ink);color:#fff;border-color:var(--bad-ink);animation:lockpulse 1.6s ease-in-out infinite}
+  @keyframes lockpulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--bad-ink) 30%,transparent)}}
+  #ready.unlocked{color:var(--bad-ink)}
   #ready:not(.live){color:var(--bad-ink);cursor:pointer}
   #msg{font-size:20px;font-weight:700;min-height:28px;overflow-wrap:anywhere}
   #msg.ok{color:var(--ok-ink)} #msg.bad{color:var(--bad-ink)} #msg.part{color:var(--part-ink)}
@@ -321,6 +326,7 @@
   <div class="scanrow">
     <div class="scanbox"><input id="scan" placeholder="Scan barcode…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" enterkeyhint="done" autofocus></div>
     <div id="ready"><span class="dot"></span><span id="readytxt">Tap to scan</span></div>
+    <button id="lockBtn" title="Cursor lock: when on, the cursor always jumps back to the scan box. Switch off to select and copy a name or EAN (F4)">🔒 Locked</button>
     <button id="camBtn" title="Live camera scanning">📷 Camera</button>
   </div>
   <div id="orderbar" hidden></div>
@@ -539,7 +545,9 @@
   // fields where the user types: the cursor lock and the "digits go to the scan box" rule leave these alone
   const mayHoldFocus = el => el && (el.id === 'search' || el.id === 'boxqty' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA'
     || el.classList.contains('expin') || el.classList.contains('bvqty') || el.id === 'startn' || !!(el.closest && el.closest('#addbox, #qtyask, #boxview')));
+  let cursorLocked = true;   // default: locked. The 🔒 button switches it off to copy text, and on again
   const lock = () => {
+    if (!cursorLocked) { paintReady(); return; }
     if (camOn || picking || !$('#sharebox').hidden) return;   // camera, photo or share window open: leave focus alone
     if (typeof pending !== 'undefined' && pending) { if (document.activeElement !== $('#boxqty')) $('#boxqty').focus(); return; }
     const a = document.activeElement;
@@ -547,6 +555,8 @@
     paintReady();
   };
   const paintReady = () => {
+    $('#ready').classList.toggle('unlocked', !cursorLocked);
+    if (!cursorLocked) { $('#ready').classList.remove('live'); $('#readytxt').textContent = 'Unlocked'; return; }
     const live = document.activeElement === scan && document.hasFocus();
     $('#ready').classList.toggle('live', live);
     $('#readytxt').textContent = live ? 'Ready to scan' : 'Tap to scan';
@@ -558,12 +568,22 @@
   document.addEventListener('click', () => setTimeout(lock, 0));
   document.addEventListener('touchend', () => setTimeout(lock, 0));
   scan.addEventListener('blur', () => setTimeout(lock, 120));
+  const setLock = on => {
+    cursorLocked = on;
+    const b = $('#lockBtn');
+    b.classList.toggle('off', !on);
+    b.textContent = on ? '🔒 Locked' : '🔓 Unlocked — tap to lock';
+    if (on) { window.getSelection && window.getSelection().removeAllRanges(); scan.focus({preventScroll:true}); }
+    paintReady();
+  };
+  $('#lockBtn').addEventListener('click', e => { e.stopPropagation(); setLock(!cursorLocked); });
+  document.addEventListener('keydown', e => { if (e.key === 'F4') { e.preventDefault(); setLock(!cursorLocked); } });
   scan.addEventListener('focus', paintReady);
   $('#ready').addEventListener('click', () => scan.focus());
   setInterval(lock, 700);   // safety net: grabs the cursor back after dialogs, file pickers, alt-tab
   // a scanner can also "type" while focus is elsewhere: catch digits and route them to the scan box
   document.addEventListener('keydown', e => {
-    if (document.activeElement === scan || mayHoldFocus(document.activeElement)) return;
+    if (!cursorLocked || document.activeElement === scan || mayHoldFocus(document.activeElement)) return;
     if (/^[0-9]$/.test(e.key)) { scan.focus(); scan.value += e.key; e.preventDefault(); }
   });
 
